@@ -2,8 +2,6 @@ package presentation;
 
 import java.awt.*;
 import java.awt.event.*;
-import java.io.File;
-import java.net.URL;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -20,7 +18,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.*;
-import javax.swing.plaf.basic.BasicComboBoxUI;
 import metier.Camion;
 import metier.VehiculeService;
 import metier.Vehicule;
@@ -54,9 +51,9 @@ public class FenetrePrincipale extends JFrame {
     private final VehiculeService service = new VehiculeService();
 
     private final JTextField txtImmat = new JTextField();
-    private final JComboBox<String> cmbMarque = new CustomSelect<>();
-    private final JComboBox<String> cmbModele = new CustomSelect<>();
-    private final JComboBox<String> cmbType = new CustomSelect<>(new String[]{"Voiture", "Camion"});
+    private final JComboBox<String> cmbMarque = new ComposantsSaisie.CustomSelect<>();
+    private final JComboBox<String> cmbModele = new ComposantsSaisie.CustomSelect<>();
+    private final JComboBox<String> cmbType = new ComposantsSaisie.CustomSelect<>(new String[]{"Voiture", "Camion"});
     private final JLabel lblSpecifique = new JLabel("Nombre de places");
     private JLabel labelChampSpecifique;
     private final JTextField txtSpecifique = new JTextField();
@@ -65,10 +62,10 @@ public class FenetrePrincipale extends JFrame {
     private final JTextField txtControle = new JTextField();
 
     private final JTextField txtRecherche = new JTextField(14);
-    private final JComboBox<String> cmbTypeRecherche = new CustomSelect<>(new String[]{"Tous les types", "Voitures", "Camions"});
-    private final JComboBox<String> cmbDisponibilite = new CustomSelect<>(new String[]{"Tous les statuts", "Disponibles", "Indisponibles"});
-    private final JComboBox<String> cmbMarqueRecherche = new CustomSelect<>();
-    private final JComboBox<String> cmbModeleRecherche = new CustomSelect<>();
+    private final JComboBox<String> cmbTypeRecherche = new ComposantsSaisie.CustomSelect<>(new String[]{"Tous les types", "Voitures", "Camions"});
+    private final JComboBox<String> cmbDisponibilite = new ComposantsSaisie.CustomSelect<>(new String[]{"Tous les statuts", "Disponibles", "Indisponibles"});
+    private final JComboBox<String> cmbMarqueRecherche = new ComposantsSaisie.CustomSelect<>();
+    private final JComboBox<String> cmbModeleRecherche = new ComposantsSaisie.CustomSelect<>();
     private boolean miseAJourFiltresCatalogue;
     private final JButton btnSupprimerSelection = bouton("Supprimer la sélection", new Color(160, 65, 75));
     private final JComboBox<String> cmbFiltre = new JComboBox<>(new String[]{
@@ -140,8 +137,8 @@ public class FenetrePrincipale extends JFrame {
         appliquerStyleChamp(txtNouveauMotDePasse);
         appliquerStyleChamp(txtConfirmerMotDePasse);
         cmbDisponibilite.addActionListener(e -> { if ("availability".equals(vueCourante)) refreshVue(); });
-        ((AbstractDocument) txtAssurance.getDocument()).setDocumentFilter(new FiltreDateSlash(txtAssurance));
-        ((AbstractDocument) txtControle.getDocument()).setDocumentFilter(new FiltreDateSlash(txtControle));
+        ((AbstractDocument) txtAssurance.getDocument()).setDocumentFilter(new ComposantsSaisie.FiltreDateSlash(txtAssurance));
+        ((AbstractDocument) txtControle.getDocument()).setDocumentFilter(new ComposantsSaisie.FiltreDateSlash(txtControle));
 
         setSize(1200, 760);
         setMinimumSize(new Dimension(1100, 740));
@@ -344,7 +341,7 @@ public class FenetrePrincipale extends JFrame {
     private JPanel creerCatalogueColonne(String titre, JList<String> liste, Runnable ajouter, Runnable renommer, Runnable supprimer) {
         JPanel panel = new JPanel(new BorderLayout(0, 10));
         panel.setBackground(CARTE);
-        panel.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder(BORDURE, 14), new EmptyBorder(14, 14, 14, 14)));
+        panel.setBorder(BorderFactory.createCompoundBorder(new ComposantsSaisie.RoundedBorder(BORDURE, 14), new EmptyBorder(14, 14, 14, 14)));
         JLabel label = new JLabel(titre);
         label.setFont(new Font("Segoe UI", Font.BOLD, 16));
         label.setForeground(Theme.TITRE);
@@ -526,7 +523,7 @@ public class FenetrePrincipale extends JFrame {
     private JPanel carteParametres(String titre, String description) {
         JPanel card = new JPanel(new BorderLayout(0, 18));
         card.setBackground(CARTE);
-        card.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder(BORDURE, 14), new EmptyBorder(20, 20, 20, 20)));
+        card.setBorder(BorderFactory.createCompoundBorder(new ComposantsSaisie.RoundedBorder(BORDURE, 14), new EmptyBorder(20, 20, 20, 20)));
         JPanel heading = new JPanel(new GridLayout(2, 1, 0, 6));
         heading.setOpaque(false);
         JLabel title = new JLabel(titre);
@@ -679,7 +676,7 @@ public class FenetrePrincipale extends JFrame {
     private JPanel creerIndicateur(JLabel valeur, String titre, Color couleur) {
         JPanel carte = new JPanel(new GridLayout(2, 1, 0, 4));
         carte.setBackground(CARTE);
-        carte.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder(BORDURE, 14), new EmptyBorder(10, 14, 10, 14)));
+        carte.setBorder(BorderFactory.createCompoundBorder(new ComposantsSaisie.RoundedBorder(BORDURE, 14), new EmptyBorder(10, 14, 10, 14)));
         valeur.setFont(new Font("Segoe UI", Font.BOLD, 24));
         valeur.setForeground(couleur);
         JLabel label = new JLabel(titre);
@@ -859,14 +856,14 @@ public class FenetrePrincipale extends JFrame {
         txtRecherche.setToolTipText("Rechercher par immatriculation, marque ou modèle");
         JPanel champRecherche = new JPanel(new BorderLayout(6, 0));
         champRecherche.setBackground(CARTE);
-        champRecherche.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder(BORDURE, 12), new EmptyBorder(2, 10, 2, 10)));
+        champRecherche.setBorder(BorderFactory.createCompoundBorder(new ComposantsSaisie.RoundedBorder(BORDURE, 12), new EmptyBorder(2, 10, 2, 10)));
         txtRecherche.setBorder(BorderFactory.createEmptyBorder(5, 2, 5, 2));
         txtRecherche.addFocusListener(new FocusAdapter() {
             @Override public void focusGained(FocusEvent e) {
-                champRecherche.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder(ROSE, 12), new EmptyBorder(2, 10, 2, 10)));
+                champRecherche.setBorder(BorderFactory.createCompoundBorder(new ComposantsSaisie.RoundedBorder(ROSE, 12), new EmptyBorder(2, 10, 2, 10)));
             }
             @Override public void focusLost(FocusEvent e) {
-                champRecherche.setBorder(BorderFactory.createCompoundBorder(new RoundedBorder(BORDURE, 12), new EmptyBorder(2, 10, 2, 10)));
+                champRecherche.setBorder(BorderFactory.createCompoundBorder(new ComposantsSaisie.RoundedBorder(BORDURE, 12), new EmptyBorder(2, 10, 2, 10)));
             }
         });
         champRecherche.add(searchIcon, BorderLayout.WEST);
@@ -937,109 +934,6 @@ public class FenetrePrincipale extends JFrame {
 
     private void appliquerStyleChamp(JComponent champ) {
         StyleChamps.appliquer(champ);
-    }
-
-    private static class RoundedBorder extends javax.swing.border.AbstractBorder {
-        private final Color color;
-        private final int radius;
-        RoundedBorder(Color color, int radius) { this.color = color; this.radius = radius; }
-        @Override public Insets getBorderInsets(Component c) { return new Insets(5, 8, 5, 8); }
-        @Override public Insets getBorderInsets(Component c, Insets insets) {
-            insets.set(5, 8, 5, 8);
-            return insets;
-        }
-        @Override public void paintBorder(Component c, Graphics graphics, int x, int y, int width, int height) {
-            Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(color);
-            g.drawRoundRect(x, y, width - 1, height - 1, radius, radius);
-            g.dispose();
-        }
-    }
-
-    private static class CustomSelect<T> extends JComboBox<T> {
-        CustomSelect() { super(); style(); }
-        CustomSelect(T[] values) { super(values); style(); }
-
-        private void style() {
-            setUI(new BasicComboBoxUI() {
-                @Override protected JButton createArrowButton() {
-                    JButton arrow = new JButton("▾") {
-                        @Override protected void paintComponent(Graphics graphics) {
-                            Graphics2D g = (Graphics2D) graphics.create();
-                            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                            g.setColor(Theme.CARTE);
-                            g.fillRoundRect(0, 0, getWidth(), getHeight(), 10, 10);
-                            g.setColor(Theme.BORDURE);
-                            g.drawLine(0, 5, 0, getHeight() - 5);
-                            g.dispose();
-                            super.paintComponent(graphics);
-                        }
-                    };
-                    arrow.setFont(new Font("Segoe UI", Font.BOLD, 12));
-                    arrow.setForeground(Theme.TEXTE);
-                    arrow.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
-                    arrow.setContentAreaFilled(false);
-                    arrow.setFocusPainted(false);
-                    arrow.setOpaque(false);
-                    return arrow;
-                }
-            });
-            setRenderer(new DefaultListCellRenderer() {
-                @Override public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                        boolean selected, boolean focus) {
-                    JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, selected, focus);
-                    label.setBorder(new EmptyBorder(5, 9, 5, 9));
-                    label.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-                    label.setForeground(selected ? Color.WHITE : Theme.TEXTE);
-                    label.setBackground(selected ? Theme.ROSE : Theme.CARTE);
-                    return label;
-                }
-            });
-            setBackground(Theme.CARTE);
-            setOpaque(false);
-            setFocusable(true);
-            setMaximumRowCount(8);
-            setPreferredSize(new Dimension(150, 34));
-            setBorder(BorderFactory.createCompoundBorder(new RoundedBorder(Theme.BORDURE, 10), new EmptyBorder(2, 8, 2, 4)));
-        }
-
-        @Override protected void paintComponent(Graphics graphics) {
-            Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setColor(Theme.CARTE);
-            g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
-            g.dispose();
-            super.paintComponent(graphics);
-        }
-    }
-
-    private static class FiltreDateSlash extends DocumentFilter {
-        private final JTextField field;
-        FiltreDateSlash(JTextField field) { this.field = field; }
-        @Override public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs) throws BadLocationException {
-            replace(fb, offset, 0, text, attrs);
-        }
-        @Override public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
-            String old = fb.getDocument().getText(0, fb.getDocument().getLength());
-            String inserted = text == null ? "" : text;
-            String raw = old.substring(0, offset) + inserted + old.substring(offset + length);
-            int caretDigits = digits(raw.substring(0, Math.min(raw.length(), offset + inserted.length())));
-            StringBuilder digits = new StringBuilder();
-            for (int i = 0; i < raw.length(); i++) if (Character.isDigit(raw.charAt(i)) && digits.length() < 8) digits.append(raw.charAt(i));
-            String formatted = digits.length() > 4
-                    ? digits.substring(0, 2) + "/" + digits.substring(2, 4) + "/" + digits.substring(4)
-                    : digits.length() >= 4 ? digits.substring(0, 2) + "/" + digits.substring(2, 4) + "/"
-                    : digits.length() >= 2 ? digits.substring(0, 2) + "/" + digits.substring(2) : digits.toString();
-            fb.replace(0, fb.getDocument().getLength(), formatted, attrs);
-            final int caret = Math.min(formatted.length(), caretDigits + (caretDigits >= 2 ? 1 : 0) + (caretDigits >= 4 ? 1 : 0));
-            SwingUtilities.invokeLater(() -> field.setCaretPosition(Math.min(caret, field.getDocument().getLength())));
-        }
-        private int digits(String value) {
-            int count = 0;
-            for (int i = 0; i < value.length(); i++) if (Character.isDigit(value.charAt(i))) count++;
-            return count;
-        }
     }
 
     private void configurerTable() {
@@ -1342,7 +1236,7 @@ public class FenetrePrincipale extends JFrame {
         JLabel label = errors.get(target);
         if (label == null) label = errors.get(txtImmat);
         if (label != null) label.setText(message.replace('\n', ' '));
-        target.setBorder(new RoundedBorder(new Color(190, 55, 65), 10));
+        target.setBorder(new ComposantsSaisie.RoundedBorder(new Color(190, 55, 65), 10));
         target.requestFocusInWindow();
     }
 
@@ -1688,8 +1582,8 @@ public class FenetrePrincipale extends JFrame {
             if (v.estDisponible()) available++; else unavailable++;
         }
         graphiquesDashboard.removeAll();
-        graphiquesDashboard.add(new BarChart("Répartition du parc", new String[]{"Voitures", "Camions"}, new int[]{cars, trucks}, new Color[]{ROSE, PRUNE}));
-        graphiquesDashboard.add(new BarChart("Disponibilité", new String[]{"Disponibles", "Indisponibles"}, new int[]{available, unavailable}, new Color[]{MENTHE, DORE}));
+        graphiquesDashboard.add(new BarChart("Répartition du parc", new String[]{"Voitures", "Camions"}, new int[]{cars, trucks}, new Color[]{ROSE, PRUNE}, CARTE, BORDURE, TEXTE));
+        graphiquesDashboard.add(new BarChart("Disponibilité", new String[]{"Disponibles", "Indisponibles"}, new int[]{available, unavailable}, new Color[]{MENTHE, DORE}, CARTE, BORDURE, TEXTE));
         graphiquesDashboard.revalidate();
         graphiquesDashboard.repaint();
     }
@@ -1739,105 +1633,6 @@ public class FenetrePrincipale extends JFrame {
 
     private void erreur(Exception ex) {
         JOptionPane.showMessageDialog(this, ex.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
-    }
-
-    private static class CatalogueList extends JList<String> {
-        private final String emptyMessage;
-
-        CatalogueList(String emptyMessage) {
-            super(new DefaultListModel<>());
-            this.emptyMessage = emptyMessage;
-        }
-
-        @Override protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
-            if (getModel().getSize() != 0) return;
-            Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            g.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-            g.setColor(Theme.GRIS);
-            FontMetrics metrics = g.getFontMetrics();
-            g.drawString(emptyMessage, Math.max(12, (getWidth() - metrics.stringWidth(emptyMessage)) / 2), getHeight() / 2);
-            g.dispose();
-        }
-    }
-
-    private class BarChart extends JPanel {
-        private final String titre;
-        private final String[] labels;
-        private final int[] valeurs;
-        private final Color[] couleurs;
-
-        BarChart(String titre, String[] labels, int[] valeurs, Color[] couleurs) {
-            this.titre = titre;
-            this.labels = labels;
-            this.valeurs = valeurs;
-            this.couleurs = couleurs;
-            setBackground(CARTE);
-            setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDURE), new EmptyBorder(12, 14, 12, 14)));
-        }
-
-        @Override protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
-            Graphics2D g = (Graphics2D) graphics.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setFont(new Font("Segoe UI", Font.BOLD, 14));
-            g.setColor(TEXTE);
-            g.drawString(titre, 14, 22);
-            int max = Math.max(1, Math.max(valeurs[0], valeurs[1]));
-            int left = 14, barX = 115, right = getWidth() - 24;
-            int availableWidth = Math.max(30, right - barX);
-            for (int i = 0; i < labels.length; i++) {
-                int y = 52 + i * 48;
-                g.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-                g.setColor(TEXTE);
-                g.drawString(labels[i], left, y + 12);
-                g.setColor(Theme.estSombre() ? new Color(70, 62, 78) : new Color(244, 238, 245));
-                g.fillRoundRect(barX, y, availableWidth, 18, 9, 9);
-                int width = valeurs[i] == 0 ? 0 : Math.max(8, availableWidth * valeurs[i] / max);
-                g.setColor(couleurs[i]);
-                g.fillRoundRect(barX, y, width, 18, 9, 9);
-                g.setFont(new Font("Segoe UI", Font.BOLD, 12));
-                g.setColor(TEXTE);
-                g.drawString(String.valueOf(valeurs[i]), Math.min(barX + width + 7, right - 5), y + 14);
-            }
-            g.dispose();
-        }
-    }
-
-    // =====================================================
-    //            PANNEAU AVEC LA PHOTO (BANNIERE)
-    // =====================================================
-    private static class Banniere extends JPanel {
-        private Image img;
-
-        Banniere() {
-            URL url = FenetrePrincipale.class.getResource("/images/banniere.png");
-            if (url != null) {
-                img = new ImageIcon(url).getImage();
-            } else {
-                File f = new File("images/banniere.png");
-                if (f.exists()) img = new ImageIcon(f.getPath()).getImage();
-            }
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                    RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g2.setPaint(new GradientPaint(0, 0, Theme.PRUNE_FONCE, getWidth(), 0, Theme.PRUNE));
-            g2.fillRect(0, 0, getWidth(), getHeight());
-            if (img != null) {
-                int h = getHeight();
-                int w = img.getWidth(null) * h / img.getHeight(null);
-                g2.drawImage(img, getWidth() - w, 0, w, h, null);
-            }
-            g2.setColor(ROSE);
-            g2.fillRect(0, getHeight() - 4, getWidth(), 4);
-            g2.dispose();
-        }
     }
 
     // Le programme démarre maintenant par la fenêtre de connexion
