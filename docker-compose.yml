@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: parc-automobile-db
+    environment:
+      MYSQL_DATABASE: parc_automobile
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-parc-auto-local}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./parc_automobile.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    container_name: parc-automobile-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/parc_automobile?useUnicode=true&characterEncoding=UTF-8
+      DB_USER: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:-parc-auto-local}
+      DISPLAY: host.docker.internal:0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - app_settings:/app/prefs
+
+volumes:
+  mysql_data:
+  app_settings:
