@@ -1,0 +1,48 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Aptos, Arial, sans-serif","fontSize":"15px","primaryColor":"#F3EFF6","primaryTextColor":"#43223F","primaryBorderColor":"#60275F","lineColor":"#8A6C86","tertiaryColor":"#FFFFFF"}}}%%
+classDiagram
+    direction TB
+
+    class FenetrePrincipale {
+        -VehiculeService service
+        +ouvrirListe()
+        +rechercher()
+        +ouvrirFormulaire()
+    }
+
+    class VehiculeService {
+        -VehiculeDAO dao
+        -CatalogueDAO catalogue
+        +ajouter(Vehicule)
+        +modifier(Vehicule)
+        +supprimer(immatriculation)
+        +rechercherParMotCle(motCle)
+        +listerMarques()
+        +listerModeles(marque)
+    }
+
+    class VehiculeDAO {
+        +ajouter(Vehicule)
+        +modifier(Vehicule)
+        +supprimer(immatriculation)
+        +lister()
+        +rechercher(immatriculation)
+    }
+
+    class CatalogueDAO {
+        +listerMarques()
+        +listerModeles(marque)
+        +ajouterMarque(nom)
+        +ajouterModele(marque, nom)
+        +renommerModele(marque, ancien, nouveau)
+    }
+
+    class ConnexionBD {
+        +getConnexion() Connection
+    }
+
+    FenetrePrincipale ..> VehiculeService : présente les opérations
+    VehiculeService ..> VehiculeDAO : gère les véhicules
+    VehiculeService ..> CatalogueDAO : gère les catalogues
+    VehiculeDAO ..> CatalogueDAO : résout marque et modèle
+    VehiculeDAO ..> ConnexionBD : obtient JDBC
+    CatalogueDAO ..> ConnexionBD : obtient JDBC

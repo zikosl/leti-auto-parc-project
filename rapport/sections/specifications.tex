@@ -66,28 +66,7 @@ La figure~\ref{fig:cas-utilisation} synthétise les interactions principales du 
 
 \begin{figure}[H]
 \centering
-\resizebox{0.96\textwidth}{!}{%
-\begin{tikzpicture}[
-  acteur/.style={draw=Prune,fill=white,rounded corners,minimum width=2.8cm,minimum height=0.9cm,align=center,font=\small},
-  cas/.style={ellipse,draw=Prune,fill=BoiteUseCase,minimum width=4.6cm,minimum height=0.82cm,align=center,font=\small},
-  lien/.style={draw=GrisTexte,thick},
-  cadre/.style={draw=Prune,rounded corners,inner sep=0.45cm}
-]
-  \node[acteur] (gestionnaire) at (0,0) {Gestionnaire};
-  \node[cas] (auth) at (5.8,3.2) {S'authentifier};
-  \node[cas] (consulter) at (5.8,2.1) {Consulter le tableau de bord};
-  \node[cas] (gererVehicules) at (5.8,1.0) {Gérer les voitures et les camions};
-  \node[cas] (rechercher) at (5.8,-0.1) {Rechercher, filtrer et trier};
-  \node[cas] (disponibilite) at (5.8,-1.2) {Mettre à jour la disponibilité};
-  \node[cas] (catalogue) at (5.8,-2.3) {Gérer les marques et modèles};
-  \node[cas] (parametres) at (5.8,-3.4) {Modifier les paramètres du profil};
-  \begin{scope}[on background layer]
-    \node[cadre,fit=(auth)(consulter)(gererVehicules)(rechercher)(disponibilite)(catalogue)(parametres),label={[font=\bfseries\color{Prune}]above:Application de gestion du parc automobile}] {};
-  \end{scope}
-  \foreach \c in {auth,consulter,gererVehicules,rechercher,disponibilite,catalogue,parametres}
-    \draw[lien] (gestionnaire.east) -- (\c.west);
-\end{tikzpicture}%
-}
+\includegraphics[width=0.96\textwidth,height=0.64\textheight,keepaspectratio]{images/cas-utilisation.pdf}
 \caption{Diagramme de cas d'utilisation de l'application}
 \label{fig:cas-utilisation}
 \end{figure}

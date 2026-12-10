@@ -1,0 +1,28 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Aptos, Arial, sans-serif","fontSize":"18px","primaryColor":"#FBF3F7","primaryTextColor":"#43223F","primaryBorderColor":"#60275F","lineColor":"#8A6C86","tertiaryColor":"#FFFFFF"}}}%%
+flowchart LR
+    gestionnaire([Gestionnaire])
+
+    subgraph application["Application de gestion du parc automobile"]
+        direction TB
+        authentifier([S'authentifier])
+        tableau([Consulter le tableau de bord])
+        vehicules([Gérer voitures et camions])
+        recherche([Rechercher, filtrer et trier])
+        disponibilite([Gérer la disponibilité])
+        catalogue([Gérer marques et modèles])
+        profil([Modifier les paramètres du profil])
+    end
+
+    gestionnaire --- authentifier
+    gestionnaire --- tableau
+    gestionnaire --- vehicules
+    gestionnaire --- recherche
+    gestionnaire --- disponibilite
+    gestionnaire --- catalogue
+    gestionnaire --- profil
+
+    classDef acteur fill:#60275F,color:#FFFFFF,stroke:#60275F,stroke-width:2px
+    classDef action fill:#FBF3F7,color:#43223F,stroke:#D7BBD0,stroke-width:1.5px
+    class gestionnaire acteur
+    class authentifier,tableau,vehicules,recherche,disponibilite,catalogue,profil action
+    style application fill:#FFFFFF,stroke:#60275F,stroke-width:2px,color:#60275F

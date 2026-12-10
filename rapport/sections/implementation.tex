@@ -14,62 +14,103 @@ Par exemple, lors de l'enregistrement d'un véhicule, le formulaire construit un
 
 \section{Modèle de classes}
 
-La figure~\ref{fig:diagramme-classes} représente les principales classes Java et les entités du schéma relationnel concernées. \texttt{Vehicule} est la classe abstraite commune à \texttt{Voiture} et \texttt{Camion}. Les boîtes \texttt{Marque} et \texttt{Modele} désignent les entités stockées dans MySQL ; elles ne correspondent pas à des classes Java dédiées dans la version actuelle.
+La figure~\ref{fig:diagramme-classes} détaille les classes du modèle métier : attributs partagés de \texttt{Vehicule}, opérations liées aux dates et champs spécifiques des sous-classes \texttt{Voiture} et \texttt{Camion}. La figure~\ref{fig:diagramme-architecture-classes} complète le modèle par les principales classes d'interface, de service et d'accès aux données.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  classe/.style={draw=Prune,fill=BoiteClasse,rounded corners,minimum width=3.0cm,minimum height=1.0cm,align=center,font=\small},
-  relation/.style={draw=GrisTexte,thick,-{Stealth}},
-  heritage/.style={draw=GrisTexte,thick,-{Triangle[open]}},
-  etiquette/.style={font=\scriptsize,fill=white,inner sep=1pt}
-]
-  \node[classe] (vehicule) at (0,2.2) {\textbf{Vehicule}\\\emph{abstraite}\\immat., disponibilité, dates};
-  \node[classe] (voiture) at (-2.1,0) {\textbf{Voiture}\\nombre de places};
-  \node[classe] (camion) at (2.1,0) {\textbf{Camion}\\capacité de chargement};
-  \node[classe] (fenetre) at (0,4.7) {\textbf{FenetrePrincipale}\\interface graphique};
-  \node[classe] (service) at (6.0,2.2) {\textbf{VehiculeService}\\validation et opérations métier};
-  \node[classe] (vehiculeDao) at (6.0,0) {\textbf{VehiculeDAO}\\persistance des véhicules};
-  \node[classe] (catalogueDao) at (10.2,0) {\textbf{CatalogueDAO}\\persistance des catalogues};
-  \node[classe] (marque) at (9.0,3.4) {\textbf{Marque}\\\emph{entité BD}\\id, nom};
-  \node[classe] (modele) at (12.1,3.4) {\textbf{Modele}\\\emph{entité BD}\\id, nom};
-  \node[classe] (connexion) at (10.2,-2.1) {\textbf{ConnexionBD}\\connexion JDBC};
-
-  \draw[heritage] (voiture.north) -- (vehicule.south west);
-  \draw[heritage] (camion.north) -- (vehicule.south east);
-  \draw[relation] (fenetre.south) -- node[etiquette,right]{appelle} (service.north west);
-  \draw[relation] (service.south) -- node[etiquette,right]{utilise} (vehiculeDao.north);
-  \draw[relation] (service.south east) -- node[etiquette,above]{utilise} (catalogueDao.north west);
-  \draw[relation] (vehiculeDao.east) -- node[etiquette,above]{consulte} (catalogueDao.west);
-  \draw[relation] (vehiculeDao.south) -- (connexion.north west);
-  \draw[relation] (catalogueDao.south) -- (connexion.north east);
-  \draw[relation] (modele.west) -- node[etiquette,above]{appartient à} (marque.east);
-  \draw[relation] (vehiculeDao.north east) -- ++(0.6,0.6) -| node[etiquette,pos=0.85,right]{référence} (modele.south);
-\end{tikzpicture}%
-}
-\caption{Diagramme de classes simplifié et entités de données associées}
+\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{images/classes.pdf}
+\caption{Diagramme détaillé des classes métier}
 \label{fig:diagramme-classes}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{images/architecture-classes.pdf}
+\caption{Relations entre les classes principales de l'application}
+\label{fig:diagramme-architecture-classes}
 \end{figure}
 
 \section{Persistance et règles métier}
 
-Les informations sont réparties entre cinq tables MySQL. La table \texttt{Vehicule} contient les attributs communs ; les tables \texttt{Voiture} et \texttt{Camion} contiennent chacune les attributs propres à leur catégorie. Les tables \texttt{Marque} et \texttt{Modele} portent le catalogue référencé par les véhicules.
+Les informations sont réparties entre cinq tables MySQL. La table \texttt{Vehicule} contient les attributs communs ; les tables \texttt{Voiture} et \texttt{Camion} contiennent chacune les attributs propres à leur catégorie. Les tables \texttt{Marque} et \texttt{Modele} constituent le catalogue. Les tableaux suivants donnent le détail des colonnes, des types SQL, de la nullabilité et des contraintes.
+
+\subsection{Table Marque}
 
 \begin{table}[H]
-\centering
-\small
-\begin{tabular}{|p{0.19\textwidth}|p{0.30\textwidth}|p{0.43\textwidth}|}
+\centering\small
+\begin{tabular}{|p{0.14\linewidth}|p{0.17\linewidth}|p{0.07\linewidth}|p{0.22\linewidth}|p{0.27\linewidth}|}
 \hline
-\textbf{Table} & \textbf{Données principales} & \textbf{Rôle et relations} \\ \hline
-\texttt{Vehicule} & Immatriculation, disponibilité, dates, identifiants de marque et de modèle & Table commune ; une marque et un modèle peuvent être absents pour une voiture. \\ \hline
-\texttt{Voiture} & Immatriculation, nombre de places & Extension de \texttt{Vehicule}, avec suppression en cascade. \\ \hline
-\texttt{Camion} & Immatriculation, capacité de chargement & Extension de \texttt{Vehicule}, avec suppression en cascade. \\ \hline
-\texttt{Marque} & Identifiant, nom & Catalogue des marques, avec nom unique. \\ \hline
-\texttt{Modele} & Identifiant, identifiant de marque, nom & Chaque modèle référence une marque ; le nom du modèle est unique au sein de cette marque. \\ \hline
+\textbf{Colonne} & \textbf{Type SQL} & \textbf{NULL} & \textbf{Clé / contrainte} & \textbf{Rôle} \\ \hline
+\texttt{id} & INT & Non & PK ; identifiant créé automatiquement & Identifiant interne de la marque. \\ \hline
+\texttt{nom} & VARCHAR(50) & Non & UNIQUE & Nom de marque ; chaque nom est unique. \\ \hline
 \end{tabular}
-\caption{Principales tables de la base de données}
-\label{tab:tables-bd}
+\caption{Dictionnaire des colonnes de \texttt{Marque}}
+\label{tab:table-marque}
+\end{table}
+
+\subsection{Table Modele}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|p{0.14\linewidth}|p{0.17\linewidth}|p{0.07\linewidth}|p{0.22\linewidth}|p{0.27\linewidth}|}
+\hline
+\textbf{Colonne} & \textbf{Type SQL} & \textbf{NULL} & \textbf{Clé / contrainte} & \textbf{Rôle} \\ \hline
+\texttt{id} & INT & Non & PK ; identifiant créé automatiquement & Identifiant interne du modèle. \\ \hline
+\texttt{marque\_id} & INT & Non & FK vers \texttt{Marque(id)} & Marque à laquelle appartient le modèle. \\ \hline
+\texttt{nom} & VARCHAR(50) & Non & UNIQUE avec \texttt{marque\_id} & Nom du modèle, unique au sein de sa marque. \\ \hline
+\end{tabular}
+\caption{Dictionnaire des colonnes de \texttt{Modele}}
+\label{tab:table-modele}
+\end{table}
+
+Une clé unique supplémentaire sur \texttt{(marque\_id, id)} permet à la table \texttt{Vehicule} de référencer et de vérifier ensemble la marque et l'identifiant du modèle.
+
+\subsection{Champs communs du véhicule}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|p{0.23\linewidth}|p{0.17\linewidth}|p{0.07\linewidth}|p{0.18\linewidth}|p{0.22\linewidth}|}
+\hline
+\textbf{Colonne} & \textbf{Type SQL} & \textbf{NULL} & \textbf{Clé} & \textbf{Rôle} \\ \hline
+\texttt{Immatriculation} & VARCHAR(20) & Non & PK & Identifiant métier du véhicule ; format et unicité vérifiés par le service. \\ \hline
+\texttt{marque\_id} & INT & Oui & FK vers \texttt{Marque(id)} & Marque associée ; nullable pour les voitures sans marque. \\ \hline
+\texttt{modele\_id} & INT & Oui & FK vers \texttt{Modele(id)} & Modèle associé ; nullable lorsque marque et modèle sont absents. \\ \hline
+\texttt{Disponible} & BOOLEAN & Non & DEFAULT TRUE & Indique si le véhicule est disponible. \\ \hline
+\texttt{date\_assurance} & DATE & Oui & -- & Date d'expiration de l'assurance. \\ \hline
+\texttt{date\_controle} & DATE & Oui & -- & Date du contrôle technique. \\ \hline
+\end{tabular}
+\caption{Dictionnaire des colonnes de \texttt{Vehicule}}
+\label{tab:table-vehicule}
+\end{table}
+
+Une clé étrangère composée sur \texttt{(marque\_id, modele\_id)} référence \texttt{Modele(marque\_id, id)}. Cette contrainte interdit d'associer un véhicule à un modèle qui appartient à une autre marque.
+
+\subsection{Tables specialisees Voiture et Camion}
+
+Les tables spécialisées utilisent l'immatriculation comme clé primaire et clé étrangère vers \texttt{Vehicule}. La suppression du véhicule parent entraîne celle de la ligne spécialisée.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|p{0.31\textwidth}|p{0.22\textwidth}|p{0.34\textwidth}|}
+\hline
+\textbf{Colonne} & \textbf{Type SQL} & \textbf{Rôle et contrainte} \\ \hline
+\texttt{Immatriculation} & VARCHAR(20) & PK et FK vers \texttt{Vehicule}. Identifiant de la voiture. \\ \hline
+\texttt{nombre\_places} & INT & Nombre de places ; valeur positive vérifiée par le service. \\ \hline
+\end{tabular}
+\caption{Dictionnaire de la table Voiture}
+\label{tab:table-voiture}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{|p{0.31\textwidth}|p{0.22\textwidth}|p{0.34\textwidth}|}
+\hline
+\textbf{Colonne} & \textbf{Type SQL} & \textbf{Rôle et contrainte} \\ \hline
+\texttt{Immatriculation} & VARCHAR(20) & PK et FK vers \texttt{Vehicule}. Identifiant du camion. \\ \hline
+\texttt{capacite\_chargement} & DECIMAL(10,2) & Capacité en tonnes ; valeur positive vérifiée par le service. \\ \hline
+\end{tabular}
+\caption{Dictionnaire de la table Camion}
+\label{tab:table-camion}
 \end{table}
 
 Les clés étrangères relient les extensions spécialisées à leur véhicule parent et les modèles à leur marque. Une clé étrangère composée sur \texttt{Vehicule(marque\_id, modele\_id)} référence le couple correspondant dans \texttt{Modele} ; elle empêche donc d'enregistrer un modèle sous une marque différente. La nullabilité des identifiants de catalogue permet les voitures sans marque ni modèle, tandis que le service métier exige ces deux valeurs pour un camion.

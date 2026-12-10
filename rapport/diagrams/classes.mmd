@@ -1,0 +1,50 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Aptos, Arial, sans-serif","fontSize":"17px","primaryColor":"#F3EFF6","primaryTextColor":"#43223F","primaryBorderColor":"#60275F","lineColor":"#8A6C86","tertiaryColor":"#FFFFFF"}}}%%
+classDiagram
+    direction LR
+
+    class Vehicule {
+        <<abstract>>
+        +int OK = 0
+        +int BIENTOT = 1
+        +int DEPASSE = 2
+        +int SEUIL_JOURS = 30
+        -String Immatriculation
+        -String Marque
+        -String modele
+        -boolean Disponible
+        -LocalDate dateAssurance
+        -LocalDate dateControle
+        +Vehicule(String, String, String, boolean)
+        +getImmatriculation() String
+        +setImmatriculation(String) void
+        +getMarque() String
+        +setMarque(String) void
+        +getmodele() String
+        +setmodele(String) void
+        +setDisponible(boolean) void
+        +estDisponible() boolean
+        +getDateAssurance() LocalDate
+        +setDateAssurance(LocalDate) void
+        +getDateControle() LocalDate
+        +setDateControle(LocalDate) void
+        +statut(LocalDate) int
+        +statutAlerte() int
+        +toString() String
+    }
+
+    class Voiture {
+        -int nombrePlaces
+        +Voiture(String, String, String, boolean, int)
+        +getnombrePlaces() int
+        +setnombrePlaces(int) void
+    }
+
+    class Camion {
+        -double capaciteChargement
+        +Camion(String, String, String, boolean, double)
+        +getcapaciteChargement() double
+        +setcapaciteChargement(double) void
+    }
+
+    Vehicule <|-- Voiture
+    Vehicule <|-- Camion
