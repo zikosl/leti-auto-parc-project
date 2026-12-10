@@ -67,6 +67,9 @@ public class FenetrePrincipale extends JFrame {
     private final JTextField txtRecherche = new JTextField(14);
     private final JComboBox<String> cmbTypeRecherche = new CustomSelect<>(new String[]{"Tous les types", "Voitures", "Camions"});
     private final JComboBox<String> cmbDisponibilite = new CustomSelect<>(new String[]{"Tous les statuts", "Disponibles", "Indisponibles"});
+    private final JComboBox<String> cmbMarqueRecherche = new CustomSelect<>();
+    private final JComboBox<String> cmbModeleRecherche = new CustomSelect<>();
+    private boolean miseAJourFiltresCatalogue;
     private final JButton btnSupprimerSelection = bouton("Supprimer la sélection", new Color(160, 65, 75));
     private final JComboBox<String> cmbFiltre = new JComboBox<>(new String[]{
         "Tous", "Voitures", "Camions", "Disponibles", "Non disponibles"});
@@ -130,6 +133,8 @@ public class FenetrePrincipale extends JFrame {
         appliquerStyleChamp(cmbType);
         appliquerStyleChamp(cmbTypeRecherche);
         appliquerStyleChamp(cmbDisponibilite);
+        appliquerStyleChamp(cmbMarqueRecherche);
+        appliquerStyleChamp(cmbModeleRecherche);
         appliquerStyleChamp(txtNomUtilisateur);
         appliquerStyleChamp(txtMotDePasseActuel);
         appliquerStyleChamp(txtNouveauMotDePasse);
@@ -659,6 +664,7 @@ public class FenetrePrincipale extends JFrame {
         pagesLayout.show(pages, "list");
         txtRecherche.setText("");
         cmbTypeRecherche.setSelectedIndex(0);
+        chargerFiltresCatalogue();
         boolean filterTypeVisible = !"cars".equals(cle) && !"trucks".equals(cle);
         cmbTypeRecherche.setVisible(filterTypeVisible);
         cmbDisponibilite.setVisible("availability".equals(cle));
@@ -868,6 +874,10 @@ public class FenetrePrincipale extends JFrame {
         champRecherche.setPreferredSize(new Dimension(210, 34));
         barre.add(champRecherche);
         barre.add(cmbTypeRecherche);
+        cmbMarqueRecherche.setToolTipText("Filtrer par marque");
+        cmbModeleRecherche.setToolTipText("Filtrer par modèle");
+        barre.add(cmbMarqueRecherche);
+        barre.add(cmbModeleRecherche);
         cmbDisponibilite.setVisible(false);
         barre.add(cmbDisponibilite);
         barre.add(btnChercher);
@@ -886,6 +896,12 @@ public class FenetrePrincipale extends JFrame {
         });
         btnEditer.setEnabled(false);
         cmbTypeRecherche.addActionListener(e -> rechercher());
+        cmbMarqueRecherche.addActionListener(e -> {
+            if (miseAJourFiltresCatalogue) return;
+            actualiserOptionsModelesRecherche();
+            refreshVue();
+        });
+        cmbModeleRecherche.addActionListener(e -> { if (!miseAJourFiltresCatalogue) refreshVue(); });
 
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createLineBorder(BORDURE));
@@ -1394,6 +1410,16 @@ public class FenetrePrincipale extends JFrame {
         Object type = cmbTypeRecherche.getSelectedItem();
         if ("Voitures".equals(type) && !(v instanceof Voiture)) return false;
         if ("Camions".equals(type) && !(v instanceof Camion)) return false;
+        String marqueFiltre = (String) cmbMarqueRecherche.getSelectedItem();
+        if ("(Sans marque)".equals(marqueFiltre)) {
+            if (v.getMarque() != null && !v.getMarque().trim().isEmpty()) return false;
+        } else if (marqueFiltre != null && !"Toutes les marques".equals(marqueFiltre)
+                && !marqueFiltre.equals(v.getMarque())) return false;
+        String modeleFiltre = (String) cmbModeleRecherche.getSelectedItem();
+        if ("(Sans modèle)".equals(modeleFiltre)) {
+            if (v.getmodele() != null && !v.getmodele().trim().isEmpty()) return false;
+        } else if (modeleFiltre != null && !"Tous les modèles".equals(modeleFiltre)
+                && !modeleFiltre.equals(v.getmodele())) return false;
         switch (vueCourante) {
             case "cars": return v instanceof Voiture;
             case "trucks": return v instanceof Camion;
@@ -1408,6 +1434,51 @@ public class FenetrePrincipale extends JFrame {
     private List<Vehicule> scoperListe(List<Vehicule> list) {
         list.removeIf(v -> !correspondVue(v));
         return list;
+    }
+
+    private void chargerFiltresCatalogue() {
+        try {
+            miseAJourFiltresCatalogue = true;
+            String selection = (String) cmbMarqueRecherche.getSelectedItem();
+            cmbMarqueRecherche.removeAllItems();
+            cmbMarqueRecherche.addItem("Toutes les marques");
+            cmbMarqueRecherche.addItem("(Sans marque)");
+            for (String marque : service.listerMarques()) cmbMarqueRecherche.addItem(marque);
+            if (selection != null && containsComboItem(cmbMarqueRecherche, selection)) cmbMarqueRecherche.setSelectedItem(selection);
+            else cmbMarqueRecherche.setSelectedIndex(0);
+            actualiserOptionsModelesRecherche();
+        } catch (SQLException ex) {
+            erreur(ex);
+        } finally {
+            miseAJourFiltresCatalogue = false;
+        }
+    }
+
+    private void actualiserOptionsModelesRecherche() {
+        boolean etaitEnMaj = miseAJourFiltresCatalogue;
+        miseAJourFiltresCatalogue = true;
+        try {
+            String selection = (String) cmbModeleRecherche.getSelectedItem();
+            cmbModeleRecherche.removeAllItems();
+            cmbModeleRecherche.addItem("Tous les modèles");
+            cmbModeleRecherche.addItem("(Sans modèle)");
+            String marque = (String) cmbMarqueRecherche.getSelectedItem();
+            if (marque != null && !"Toutes les marques".equals(marque) && !"(Sans marque)".equals(marque)) {
+                for (String nomModele : service.listerModeles(marque)) cmbModeleRecherche.addItem(nomModele);
+            } else if ("Toutes les marques".equals(marque)) {
+                java.util.Set<String> modeles = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+                for (Vehicule vehicule : service.lister()) {
+                    if (vehicule.getmodele() != null && !vehicule.getmodele().trim().isEmpty()) modeles.add(vehicule.getmodele());
+                }
+                for (String nomModele : modeles) cmbModeleRecherche.addItem(nomModele);
+            }
+            if (selection != null && containsComboItem(cmbModeleRecherche, selection)) cmbModeleRecherche.setSelectedItem(selection);
+            else cmbModeleRecherche.setSelectedIndex(0);
+        } catch (SQLException ex) {
+            erreur(ex);
+        } finally {
+            miseAJourFiltresCatalogue = etaitEnMaj;
+        }
     }
 
     private void supprimerSelection() {

@@ -1,0 +1,48 @@
+\chapter{Captures d'écran de l'application}
+
+Cette section illustre les principales interfaces réalisées. Les captures proviennent de l'exécution de l'application et présentent le parcours du gestionnaire, depuis l'écran de connexion jusqu'aux écrans de gestion et de configuration.
+
+\newcommand{\capture}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.58\textheight,keepaspectratio]{images/#1}
+    \caption{#2}
+    \label{#3}
+  \end{figure}%
+}
+
+\section{Écran de connexion}
+
+L'application s'ouvre sur un écran d'authentification qui demande le mot de passe du profil avant l'accès aux fonctions de gestion.
+
+\capture{connexion.png}{Écran de connexion de l'application}{fig:capture-connexion}
+
+\section{Tableau de bord}
+
+Le tableau de bord accueille le gestionnaire et présente une synthèse visuelle : nombre de véhicules, répartition entre voitures et camions, disponibilité et échéances à surveiller.
+
+\capture{tableau-de-bord.png}{Tableau de bord et synthèse du parc}{fig:capture-dashboard}
+
+\section{Liste des voitures}
+
+La vue des voitures rassemble les commandes de recherche et de gestion ainsi que le tableau des véhicules. Les en-têtes de colonnes donnent accès au tri des informations.
+
+\capture{liste-vehicules.png}{Vue de gestion des voitures}{fig:capture-liste}
+
+\section{Formulaire d'ajout d'un véhicule}
+
+Le formulaire présente les champs d'identification, la catégorie, la marque et le modèle, les caractéristiques propres au type de véhicule, la disponibilité et les dates facultatives.
+
+\capture{formulaire-vehicule.png}{Formulaire d'ajout d'un véhicule}{fig:capture-formulaire}
+
+\section{Gestion des marques et modèles}
+
+Le catalogue permet de consulter séparément les marques et les modèles associés à la marque sélectionnée. Les commandes d'ajout, de renommage et de suppression sont placées sous chaque liste.
+
+\capture{catalogue.png}{Écran de gestion des marques et modèles}{fig:capture-catalogue}
+
+\section{Paramètres du profil}
+
+L'écran des paramètres regroupe la modification du nom affiché et le changement du mot de passe du gestionnaire.
+
+\capture{parametres.png}{Écran des paramètres du profil}{fig:capture-parametres}

@@ -1,0 +1,13 @@
+\chapter{Conclusion}
+
+Ce projet avait pour objectif de concevoir une application de bureau permettant de centraliser la gestion d'un parc automobile. La solution réalisée rassemble dans une interface Java Swing les opérations de gestion des voitures et des camions, le suivi de leur disponibilité, la consultation des échéances, la recherche et le filtrage des véhicules ainsi que l'administration du catalogue des marques et des modèles.
+
+La persistance des données est assurée par une base relationnelle MySQL. La séparation entre présentation, services métier et accès aux données rend les responsabilités des composants plus lisibles. Les règles de validation et les clés étrangères contribuent à préserver la cohérence des enregistrements, notamment lors de l'association d'un modèle à sa marque. Maven et Docker Compose décrivent l'environnement de compilation et de lancement de l'application avec la base de données.
+
+La réalisation de ce travail a permis de mettre en pratique plusieurs notions étudiées en informatique : programmation orientée objet et héritage, conception d'une base de données relationnelle, accès JDBC, création d'interfaces graphiques, validation des données et conteneurisation. Le rapport a également conduit à formaliser les besoins, à représenter les interactions par un diagramme de cas d'utilisation et à présenter les principales classes du système.
+
+Le périmètre actuel correspond à une application locale destinée à un gestionnaire. Les paramètres du profil sont conservés localement et le projet ne fournit pas de gestion de comptes partagés ni de rôles multiples. Le fonctionnement de l'interface Swing conteneurisée dépend par ailleurs de la configuration d'un serveur d'affichage sur la machine hôte.
+
+Plusieurs évolutions pourraient prolonger ce travail : ajouter des tests automatisés unitaires et d'intégration, permettre l'export de listes et de synthèses, proposer une gestion multi-utilisateur avec des comptes administrés côté serveur et développer de nouvelles fonctions métier, par exemple le suivi des entretiens ou des locations. Ces améliorations permettraient d'étendre progressivement l'application tout en conservant les principes de séparation et de cohérence mis en place.
+
+En conclusion, le projet aboutit à une application fonctionnelle qui répond aux principaux besoins identifiés pour la gestion quotidienne d'un parc automobile. Il constitue une base concrète pour approfondir les bonnes pratiques de conception, de persistance et de déploiement d'une application logicielle.

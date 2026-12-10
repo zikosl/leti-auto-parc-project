@@ -1,0 +1,107 @@
+\chapter{Spécifications et méthodologie}
+
+\section{Étude des besoins}
+
+Cette section formalise les attentes auxquelles répond l'application. Elle précise les utilisateurs visés, les services proposés et les principales contraintes fonctionnelles et techniques. Les besoins ci-dessous sont établis à partir des écrans et des règles présents dans le projet.
+
+\subsection{Acteur principal}
+
+L'application s'adresse à un seul type d'acteur : le \textbf{gestionnaire du parc}. Celui-ci accède à l'interface de bureau après l'écran de connexion. Il peut administrer les véhicules et les catalogues, consulter les synthèses et modifier les paramètres locaux de son profil. Le projet ne distingue pas de rôles ou de niveaux d'autorisation différents.
+
+\subsection{Besoins fonctionnels}
+
+Les besoins fonctionnels décrivent les opérations accessibles au gestionnaire. Le tableau~\ref{tab:besoins-fonctionnels} les regroupe par identifiant.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{0.13\textwidth}|p{0.78\textwidth}|}
+\hline
+\textbf{Référence} & \textbf{Besoin fonctionnel} \\ \hline
+BF1 & Consulter un tableau de bord présentant les effectifs du parc, sa répartition entre voitures et camions, la disponibilité et les échéances à surveiller. \\ \hline
+BF2 & Ajouter, consulter, modifier et supprimer les véhicules du parc, individuellement ou par sélection multiple. \\ \hline
+BF3 & Présenter des vues distinctes pour les voitures, les camions et la disponibilité des véhicules. \\ \hline
+BF4 & Rechercher un véhicule à partir d'un mot-clé et filtrer les résultats par type, disponibilité, marque et modèle. \\ \hline
+BF5 & Trier les résultats en cliquant sur les en-têtes de colonnes du tableau. \\ \hline
+BF6 & Modifier la disponibilité d'un véhicule depuis la liste et depuis son formulaire. \\ \hline
+BF7 & Gérer les marques et leurs modèles : ajout, renommage et suppression dans l'écran du catalogue. \\ \hline
+BF8 & Signaler les échéances dépassées ou proches concernant l'assurance et le contrôle technique. \\ \hline
+BF9 & Permettre au gestionnaire de modifier le nom de profil et son mot de passe depuis les paramètres. \\ \hline
+\end{tabular}
+\caption{Besoins fonctionnels de l'application}
+\label{tab:besoins-fonctionnels}
+\end{table}
+
+\subsection{Besoins non fonctionnels}
+
+Les besoins non fonctionnels portent sur la qualité d'utilisation et les contraintes de réalisation :
+
+\begin{itemize}
+  \item \textbf{Simplicité d'utilisation :} proposer une interface graphique en français, une navigation par écrans distincts et des formulaires présentant les erreurs sous les champs concernés.
+  \item \textbf{Cohérence :} valider les données avant leur enregistrement et empêcher l'association d'un modèle à une marque différente de la sienne.
+  \item \textbf{Persistance :} conserver les véhicules et le catalogue dans une base MySQL afin que les données métier restent disponibles après fermeture de l'application.
+  \item \textbf{Maintenabilité :} séparer la présentation, les traitements métier et l'accès aux données en composants distincts.
+  \item \textbf{Déploiement :} décrire l'environnement d'exécution avec Maven, Docker et Docker Compose ; l'application graphique conteneurisée nécessite également un serveur d'affichage adapté à l'hôte.
+\end{itemize}
+
+\subsection{Règles de gestion et contraintes de validation}
+
+Les règles suivantes encadrent les données saisies :
+
+\begin{itemize}
+  \item l'immatriculation est obligatoire, unique et saisie au format \texttt{12345 118 06} ; une valeur composée uniquement de zéros est refusée ;
+  \item une voiture possède un nombre de places strictement positif ; un camion possède une capacité de chargement strictement positive ;
+  \item pour un camion, la marque et le modèle sont obligatoires ; pour une voiture, ils peuvent être omis ensemble ; si une marque est choisie, le modèle est requis et doit appartenir à cette marque ;
+  \item les dates d'assurance et de contrôle technique sont facultatives ; lorsqu'elles sont renseignées, elles doivent être des dates valides au format jour/mois/année ;
+  \item un modèle est enregistré dans le catalogue en référence à une marque ; la base de données possède une contrainte de clé étrangère composée qui renforce la cohérence du couple marque-modèle.
+\end{itemize}
+
+\subsection{Périmètre du système}
+
+Le système couvre la gestion de véhicules dans une application de bureau utilisée par un gestionnaire. Il comprend la persistance MySQL, les opérations de catalogue, les écrans de gestion et le lancement local avec Docker Compose. Les fonctions de location, de facturation, de gestion de conducteurs, de suivi GPS ou de partage de comptes entre plusieurs utilisateurs ne font pas partie du périmètre actuel.
+
+\section{Diagramme de cas d'utilisation}
+
+La figure~\ref{fig:cas-utilisation} synthétise les interactions principales du gestionnaire avec l'application. Les opérations de gestion des véhicules regroupent la consultation, l'ajout, la modification et la suppression ; la recherche et les filtres facilitent l'accès aux enregistrements.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+  acteur/.style={draw=Prune,fill=white,rounded corners,minimum width=2.8cm,minimum height=0.9cm,align=center,font=\small},
+  cas/.style={ellipse,draw=Prune,fill=BoiteUseCase,minimum width=4.6cm,minimum height=0.82cm,align=center,font=\small},
+  lien/.style={draw=GrisTexte,thick},
+  cadre/.style={draw=Prune,rounded corners,inner sep=0.45cm}
+]
+  \node[acteur] (gestionnaire) at (0,0) {Gestionnaire};
+  \node[cas] (auth) at (5.8,3.2) {S'authentifier};
+  \node[cas] (consulter) at (5.8,2.1) {Consulter le tableau de bord};
+  \node[cas] (gererVehicules) at (5.8,1.0) {Gérer les voitures et les camions};
+  \node[cas] (rechercher) at (5.8,-0.1) {Rechercher, filtrer et trier};
+  \node[cas] (disponibilite) at (5.8,-1.2) {Mettre à jour la disponibilité};
+  \node[cas] (catalogue) at (5.8,-2.3) {Gérer les marques et modèles};
+  \node[cas] (parametres) at (5.8,-3.4) {Modifier les paramètres du profil};
+  \begin{scope}[on background layer]
+    \node[cadre,fit=(auth)(consulter)(gererVehicules)(rechercher)(disponibilite)(catalogue)(parametres),label={[font=\bfseries\color{Prune}]above:Application de gestion du parc automobile}] {};
+  \end{scope}
+  \foreach \c in {auth,consulter,gererVehicules,rechercher,disponibilite,catalogue,parametres}
+    \draw[lien] (gestionnaire.east) -- (\c.west);
+\end{tikzpicture}%
+}
+\caption{Diagramme de cas d'utilisation de l'application}
+\label{fig:cas-utilisation}
+\end{figure}
+
+\section{Méthodologie de travail}
+
+Le développement est structuré en étapes progressives afin de faire évoluer le projet d'un besoin général vers une application utilisable :
+
+\begin{enumerate}
+  \item \textbf{Analyse :} recenser les informations nécessaires à la gestion des véhicules et les opérations attendues du gestionnaire.
+  \item \textbf{Modélisation :} distinguer les catégories de véhicules et définir les relations entre les véhicules, les marques et les modèles ; représenter les interactions principales avec un diagramme de cas d'utilisation.
+  \item \textbf{Conception :} répartir les responsabilités entre interface, services métier et accès aux données, puis établir le schéma relationnel MySQL.
+  \item \textbf{Réalisation :} développer l'interface Java Swing, les règles de validation et les opérations JDBC, puis assembler l'environnement Java/MySQL avec Maven et Docker Compose.
+  \item \textbf{Vérification :} compiler l'application et parcourir les principaux scénarios, tels que l'ajout et la modification d'un véhicule, le filtrage des listes et la gestion du catalogue.
+\end{enumerate}
+
+Cette organisation facilite la localisation des règles métier et rend les interactions avec la base de données plus faciles à suivre. Le détail des classes, des tables et des composants développés est présenté dans la section suivante.

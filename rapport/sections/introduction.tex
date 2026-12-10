@@ -1,0 +1,39 @@
+\chapter{Introduction}
+
+\section{Contexte du projet}
+
+La gestion d'un parc automobile nécessite de suivre un ensemble d'informations qui évoluent au quotidien : l'identification des véhicules, leur catégorie, leur disponibilité et les dates liées à leur assurance ou à leur contrôle technique. Lorsque ces renseignements sont dispersés ou suivis manuellement, leur consultation et leur mise à jour peuvent devenir difficiles. Un outil centralisé permet de regrouper ces données et de faciliter les opérations courantes de gestion.
+
+Dans ce contexte, ce projet éducatif consiste à concevoir et à réaliser une application de bureau destinée à la gestion d'un parc automobile. L'application propose une interface graphique en français, une base de données relationnelle pour conserver les informations et un environnement Docker pour faciliter son déploiement avec le système de gestion de base de données.
+
+\section{Problématique}
+
+La problématique étudiée peut être formulée ainsi : comment fournir à un gestionnaire un outil simple qui centralise les véhicules et leurs caractéristiques, permet de retrouver rapidement les enregistrements utiles et aide à suivre leur disponibilité ainsi que leurs échéances administratives ?
+
+La solution doit également maintenir la cohérence des données. En particulier, les modèles du catalogue sont associés à une marque, les immatriculations doivent respecter le format attendu par l'application et les informations propres aux voitures et aux camions diffèrent. L'application doit permettre de gérer ces cas sans compliquer les opérations quotidiennes.
+
+\section{Objectifs}
+
+L'objectif principal est de réaliser une application fonctionnelle de gestion d'un parc automobile. Les objectifs spécifiques sont les suivants :
+
+\begin{itemize}
+  \item enregistrer, consulter, modifier et supprimer des voitures et des camions ;
+  \item distinguer les véhicules selon leur catégorie et leur disponibilité ;
+  \item rechercher et filtrer les véhicules, notamment par marque et par modèle ;
+  \item gérer les marques et les modèles dans un catalogue cohérent ;
+  \item suivre les dates d'assurance et de contrôle technique et signaler les échéances à surveiller ;
+  \item présenter sur le tableau de bord une synthèse du parc ;
+  \item stocker les données dans MySQL et proposer un lancement conteneurisé avec Docker Compose.
+\end{itemize}
+
+\section{Périmètre et aperçu de la solution}
+
+L'application s'adresse à un gestionnaire qui utilise une interface graphique locale. Elle comprend un écran de connexion, un tableau de bord, des vues dédiées aux voitures, aux camions et à la disponibilité, un écran de gestion des marques et des modèles ainsi qu'un écran de paramètres du profil. Les formulaires permettent de saisir et de corriger les informations d'un véhicule ; des contrôles de validation affichent les erreurs à proximité des champs concernés.
+
+Les données persistantes sont conservées dans une base MySQL. Le modèle de données distingue les véhicules, les voitures, les camions, les marques et les modèles. La marque et le modèle peuvent être omis pour une voiture ; lorsqu'une marque est renseignée, le modèle doit lui être associé. Dans l'application, les camions requièrent une marque et un modèle. Les dates d'assurance et de contrôle technique sont facultatives.
+
+Sur le plan technique, l'application est développée en Java 17 avec Swing pour l'interface graphique. L'accès aux données repose sur JDBC et MySQL Connector/J. Maven décrit la compilation et la dépendance au connecteur, tandis que Docker Compose orchestre les conteneurs de l'application et de la base de données.
+
+\section{Organisation du rapport}
+
+Le présent rapport est organisé en cinq sections. La première introduit le contexte, la problématique et les objectifs du projet. La deuxième présente les besoins, les spécifications et la méthodologie, accompagnés du diagramme de cas d'utilisation. La troisième décrit la conception et la réalisation, notamment l'architecture logicielle et le diagramme de classes. La quatrième rassemble les captures d'écran de l'application. Enfin, la cinquième section conclut le travail et évoque ses perspectives d'évolution.

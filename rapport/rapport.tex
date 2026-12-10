@@ -1,0 +1,87 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Encodage et langue
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Mise en page et illustrations
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=purple,
+  urlcolor=blue,
+  pdftitle={Application de gestion d'un parc automobile},
+  pdfauthor={Nom de l'étudiant}
+}
+
+% Identité visuelle simple, facile à adapter
+\definecolor{Prune}{HTML}{60275F}
+\definecolor{Rose}{HTML}{D4537E}
+\definecolor{FondClair}{HTML}{FCF7F3}
+\definecolor{GrisTexte}{HTML}{59515A}
+\definecolor{BoiteUseCase}{HTML}{F9EEF3}
+\definecolor{BoiteClasse}{HTML}{F3EFF6}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.2em,topsep=0.3em}
+\renewcommand{\chaptername}{Section}
+\renewcommand{\contentsname}{Sommaire}
+\renewcommand{\listfigurename}{Liste des figures}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\arraystretch}{1.2}
+
+% À personnaliser avant le dépôt du rapport
+\newcommand{\NomEtudiant}{Nom et prénom}
+\newcommand{\NomEtablissement}{Nom de l'établissement}
+\newcommand{\NomEncadrant}{Nom de l'encadrant}
+\newcommand{\AnneeUniversitaire}{2026--2027}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  {\Large \NomEtablissement\par}
+  \vspace{2.5cm}
+  {\color{Prune}\rule{\textwidth}{1.2pt}\par}
+  \vspace{0.8cm}
+  {\Huge\bfseries Application de gestion\par}
+  \vspace{0.2cm}
+  {\Huge\bfseries d'un parc automobile\par}
+  \vspace{0.8cm}
+  {\large Rapport de projet éducatif\par}
+  \vspace{0.5cm}
+  {\color{Prune}\rule{\textwidth}{1.2pt}\par}
+  \vfill
+  \begin{flushleft}
+    \textbf{Réalisé par :} \NomEtudiant\\[0.4em]
+    \textbf{Encadré par :} \NomEncadrant\\[0.4em]
+    \textbf{Année universitaire :} \AnneeUniversitaire
+  \end{flushleft}
+  \vfill
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/introduction}
+\input{sections/specifications}
+\input{sections/implementation}
+\input{sections/captures}
+\input{sections/conclusion}
+
+\end{document}

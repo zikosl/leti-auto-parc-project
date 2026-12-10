@@ -1,0 +1,99 @@
+\chapter{Implémentation}
+
+\section{Architecture générale}
+
+L'application suit une organisation en couches qui sépare l'interface, les règles métier et les échanges avec la base de données. Cette organisation rend plus lisible le cheminement d'une action, depuis l'événement déclenché par l'utilisateur jusqu'à la lecture ou à l'écriture en base.
+
+\begin{itemize}
+  \item La couche \textbf{présentation} se trouve dans le paquet \texttt{presentation}. Elle contient les fenêtres Swing, les formulaires, les tableaux, les filtres, les composants graphiques personnalisés et la gestion du thème.
+  \item La couche \textbf{métier}, dans le paquet \texttt{metier}, regroupe les classes de domaine. La classe \texttt{VehiculeService} vérifie les données et met les opérations de gestion à disposition de l'interface.
+  \item La couche \textbf{accès aux données}, dans le paquet \texttt{donnees}, contient \texttt{VehiculeDAO}, \texttt{CatalogueDAO} et \texttt{ConnexionBD}. Ces classes exécutent les requêtes JDBC et communiquent avec MySQL.
+\end{itemize}
+
+Par exemple, lors de l'enregistrement d'un véhicule, le formulaire construit un objet \texttt{Voiture} ou \texttt{Camion}. L'interface appelle ensuite le service, qui contrôle les champs requis avant de transmettre l'opération au DAO. Le DAO utilise une connexion JDBC et des requêtes préparées pour enregistrer les données.
+
+\section{Modèle de classes}
+
+La figure~\ref{fig:diagramme-classes} représente les principales classes Java et les entités du schéma relationnel concernées. \texttt{Vehicule} est la classe abstraite commune à \texttt{Voiture} et \texttt{Camion}. Les boîtes \texttt{Marque} et \texttt{Modele} désignent les entités stockées dans MySQL ; elles ne correspondent pas à des classes Java dédiées dans la version actuelle.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  classe/.style={draw=Prune,fill=BoiteClasse,rounded corners,minimum width=3.0cm,minimum height=1.0cm,align=center,font=\small},
+  relation/.style={draw=GrisTexte,thick,-{Stealth}},
+  heritage/.style={draw=GrisTexte,thick,-{Triangle[open]}},
+  etiquette/.style={font=\scriptsize,fill=white,inner sep=1pt}
+]
+  \node[classe] (vehicule) at (0,2.2) {\textbf{Vehicule}\\\emph{abstraite}\\immat., disponibilité, dates};
+  \node[classe] (voiture) at (-2.1,0) {\textbf{Voiture}\\nombre de places};
+  \node[classe] (camion) at (2.1,0) {\textbf{Camion}\\capacité de chargement};
+  \node[classe] (fenetre) at (0,4.7) {\textbf{FenetrePrincipale}\\interface graphique};
+  \node[classe] (service) at (6.0,2.2) {\textbf{VehiculeService}\\validation et opérations métier};
+  \node[classe] (vehiculeDao) at (6.0,0) {\textbf{VehiculeDAO}\\persistance des véhicules};
+  \node[classe] (catalogueDao) at (10.2,0) {\textbf{CatalogueDAO}\\persistance des catalogues};
+  \node[classe] (marque) at (9.0,3.4) {\textbf{Marque}\\\emph{entité BD}\\id, nom};
+  \node[classe] (modele) at (12.1,3.4) {\textbf{Modele}\\\emph{entité BD}\\id, nom};
+  \node[classe] (connexion) at (10.2,-2.1) {\textbf{ConnexionBD}\\connexion JDBC};
+
+  \draw[heritage] (voiture.north) -- (vehicule.south west);
+  \draw[heritage] (camion.north) -- (vehicule.south east);
+  \draw[relation] (fenetre.south) -- node[etiquette,right]{appelle} (service.north west);
+  \draw[relation] (service.south) -- node[etiquette,right]{utilise} (vehiculeDao.north);
+  \draw[relation] (service.south east) -- node[etiquette,above]{utilise} (catalogueDao.north west);
+  \draw[relation] (vehiculeDao.east) -- node[etiquette,above]{consulte} (catalogueDao.west);
+  \draw[relation] (vehiculeDao.south) -- (connexion.north west);
+  \draw[relation] (catalogueDao.south) -- (connexion.north east);
+  \draw[relation] (modele.west) -- node[etiquette,above]{appartient à} (marque.east);
+  \draw[relation] (vehiculeDao.north east) -- ++(0.6,0.6) -| node[etiquette,pos=0.85,right]{référence} (modele.south);
+\end{tikzpicture}%
+}
+\caption{Diagramme de classes simplifié et entités de données associées}
+\label{fig:diagramme-classes}
+\end{figure}
+
+\section{Persistance et règles métier}
+
+Les informations sont réparties entre cinq tables MySQL. La table \texttt{Vehicule} contient les attributs communs ; les tables \texttt{Voiture} et \texttt{Camion} contiennent chacune les attributs propres à leur catégorie. Les tables \texttt{Marque} et \texttt{Modele} portent le catalogue référencé par les véhicules.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{0.19\textwidth}|p{0.30\textwidth}|p{0.43\textwidth}|}
+\hline
+\textbf{Table} & \textbf{Données principales} & \textbf{Rôle et relations} \\ \hline
+\texttt{Vehicule} & Immatriculation, disponibilité, dates, identifiants de marque et de modèle & Table commune ; une marque et un modèle peuvent être absents pour une voiture. \\ \hline
+\texttt{Voiture} & Immatriculation, nombre de places & Extension de \texttt{Vehicule}, avec suppression en cascade. \\ \hline
+\texttt{Camion} & Immatriculation, capacité de chargement & Extension de \texttt{Vehicule}, avec suppression en cascade. \\ \hline
+\texttt{Marque} & Identifiant, nom & Catalogue des marques, avec nom unique. \\ \hline
+\texttt{Modele} & Identifiant, identifiant de marque, nom & Chaque modèle référence une marque ; le nom du modèle est unique au sein de cette marque. \\ \hline
+\end{tabular}
+\caption{Principales tables de la base de données}
+\label{tab:tables-bd}
+\end{table}
+
+Les clés étrangères relient les extensions spécialisées à leur véhicule parent et les modèles à leur marque. Une clé étrangère composée sur \texttt{Vehicule(marque\_id, modele\_id)} référence le couple correspondant dans \texttt{Modele} ; elle empêche donc d'enregistrer un modèle sous une marque différente. La nullabilité des identifiants de catalogue permet les voitures sans marque ni modèle, tandis que le service métier exige ces deux valeurs pour un camion.
+
+\texttt{VehiculeService} centralise les validations avant appel au DAO. Il contrôle notamment le format et l'unicité de l'immatriculation, les valeurs positives des places ou de la capacité, la cohérence du couple marque-modèle et la validité des dates. Les dates sont enregistrées en colonnes SQL de type \texttt{DATE}.
+
+Les DAO utilisent des requêtes préparées et ferment les ressources JDBC avec des blocs \texttt{try-with-resources}. Les opérations d'ajout et de modification d'un véhicule sont réalisées dans une transaction : les données communes et la ligne de spécialisation sont validées ensemble ; en cas d'erreur SQL, la transaction est annulée. La suppression de plusieurs véhicules est également exécutée par lots dans une transaction. La clé étrangère en cascade supprime la ligne spécialisée associée lorsque le véhicule est supprimé.
+
+\section{Interface et fonctionnalités réalisées}
+
+L'interface est construite à partir de fenêtres et de panneaux Swing. La fenêtre principale utilise un menu latéral pour accéder aux écrans distincts : tableau de bord, voitures, camions, disponibilité, catalogue des marques et modèles et paramètres. Le tableau de bord réunit des indicateurs du parc, deux graphiques de répartition et de disponibilité, ainsi que le nombre d'échéances à surveiller. Les cartes d'indicateurs donnent accès aux listes correspondantes.
+
+Les listes fournissent une recherche par immatriculation, marque ou modèle. Les filtres permettent de restreindre les résultats par type, disponibilité, marque ou modèle ; le choix d'une marque réduit la liste des modèles proposés. Les en-têtes du tableau servent au tri. La sélection multiple permet la suppression groupée après confirmation, et la disponibilité peut être modifiée depuis le tableau.
+
+Le formulaire véhicule adapte son champ spécifique à la catégorie : nombre de places pour une voiture et capacité de chargement pour un camion. Il permet d'ajouter une marque ou un modèle au catalogue sans quitter le formulaire. Les erreurs de validation apparaissent dans le formulaire afin de corriger les données sans le fermer. La saisie des dates complète automatiquement les séparateurs et refuse les dates calendaires impossibles.
+
+L'écran du catalogue permet d'ajouter et de renommer marques et modèles, ainsi que de les supprimer sous réserve des relations de données. Les paramètres permettent de modifier le nom affiché et le mot de passe. La configuration locale du compte est conservée dans les préférences Java ; le mot de passe est vérifié sous forme de dérivé PBKDF2 avec HMAC-SHA-256 et un sel aléatoire.
+
+\section{Déploiement}
+
+Le projet fixe Java 17 et son encodage source UTF-8 dans \texttt{pom.xml}. Maven compile le code et résout MySQL Connector/J. Le \texttt{Dockerfile} suit une construction multi-étape : une image Maven avec JDK 17 prépare l'application et ses dépendances, puis une image d'exécution basée sur Java 17 JRE reçoit le JAR et les bibliothèques nécessaires à Swing.
+
+Docker Compose déclare deux services. Le service MySQL 8.4 initialise la base à partir de \texttt{parc\_automobile.sql}, conserve les données dans un volume et expose un contrôle de disponibilité. Le service applicatif attend que la base soit prête, puis se connecte à \texttt{db:3306}. Un second volume conserve les préférences du compte. Comme Swing ouvre une interface graphique, l'hôte doit fournir un serveur d'affichage X11 ; la configuration incluse cible l'exécution avec XQuartz sur macOS.
+
+\section{Synthèse}
+
+L'implémentation relie les interactions de l'interface aux validations métier et à une base relationnelle, tout en conservant une séparation entre ces responsabilités. La section suivante illustrera les écrans réalisés à l'aide de captures d'écran.
